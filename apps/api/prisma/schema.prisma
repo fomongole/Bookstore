@@ -1,0 +1,60 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  AUTHOR
+  READER
+  ADMIN
+}
+
+enum BookCategory {
+  FICTION
+  NON_FICTION
+  SCIENCE
+  TECHNOLOGY
+  HISTORY
+  BIOGRAPHY
+  MYSTERY
+  ROMANCE
+  FANTASY
+  SELF_HELP
+  BUSINESS
+  OTHER
+}
+
+model User {
+  id        String   @id @default(uuid())
+  email     String   @unique
+  password  String
+  name      String
+  role      UserRole
+  books     Book[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("users")
+}
+
+model Book {
+  id          String       @id @default(uuid())
+  title       String
+  description String?
+  isbn        String?      @unique
+  price       Float
+  category    BookCategory
+  coverImage  String?
+  authorId    String
+  author      User         @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+
+  @@index([authorId])
+  @@index([category])
+  @@map("books")
+}
